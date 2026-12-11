@@ -17,19 +17,22 @@ def documents(path):
 
 repository = "https://github.com/mkoltsov/home-platform-config.git"
 namespace = "home-perimeter"
-actual, enabled_fixture, bootstrap = map(documents, sys.argv[1:])
-for records, must_deploy in ((actual, False), (enabled_fixture, True)):
+image_repository = "ghcr.io/mkoltsov/home-perimeter"
+actual, enabled_fixture, bootstrap = map(documents, sys.argv[1:4])
+actual_digest, fixture_digest = sys.argv[4:]
+for records, expected_digest in ((actual, actual_digest), (enabled_fixture, fixture_digest)):
     manifests = {item["kind"]: item for item in records}
     allowed = {"ServiceAccount", "NetworkPolicy", "Deployment"}
     require(set(manifests) <= allowed and len(manifests) == len(records), "Unexpected or duplicate chart resource")
     require({"ServiceAccount", "NetworkPolicy"} <= set(manifests), "Missing namespace controls")
     require(manifests["ServiceAccount"]["automountServiceAccountToken"] is False, "Token automount is enabled")
+    require("imagePullSecrets" not in manifests["ServiceAccount"], "Public GHCR pulls require no account pull secret")
     policy = manifests["NetworkPolicy"]["spec"]
     require(policy["podSelector"] == {} and set(policy["policyTypes"]) == {"Ingress", "Egress"},
             "NetworkPolicy must select the whole namespace and cover both directions")
     require(policy["ingress"] == policy["egress"] == [], "NetworkPolicy should deny both directions")
-    if "Deployment" not in manifests:
-        require(not must_deploy, "Expected an enabled fixture Deployment")
+    require(("Deployment" in manifests) == bool(expected_digest), "Deployment must match the configured image digest")
+    if not expected_digest:
         continue
     deployment = manifests["Deployment"]["spec"]
     require(deployment["replicas"] == 1, "Only one replica is approved for this workload")
@@ -41,14 +44,15 @@ for records, must_deploy in ((actual, False), (enabled_fixture, True)):
             "Host access, writable mounts and sidecars require separate review")
     require(pod["serviceAccountName"] == "home-perimeter" and pod["automountServiceAccountToken"] is False,
             "Wrong service identity")
-    require(pod["imagePullSecrets"] == [{"name": "home-perimeter-ghcr"}], "Wrong pull secret")
+    require("imagePullSecrets" not in pod, "Public GHCR pulls require no pod pull secret")
     security = pod["securityContext"]
     require(security["runAsNonRoot"] and security["runAsUser"] > 0 and security["runAsGroup"] > 0
             and security["seccompProfile"] == {"type": "RuntimeDefault"}, "Unsafe pod security context")
     require(len(pod["containers"]) == 1, "Expected just the application container")
     container = pod["containers"][0]
-    require(re.fullmatch(r"ghcr\.io/mkoltsov/home-perimeter@sha256:[a-f0-9]{64}", container["image"]),
-            "Image must use an approved immutable digest")
+    require(re.fullmatch(r"sha256:[a-f0-9]{64}", expected_digest)
+            and container["image"] == f"{image_repository}@{expected_digest}",
+            "Image must use the configured immutable digest")
     require(container["imagePullPolicy"] == "Always", "Expected a fresh registry identity check on startup")
     require(container["securityContext"] == {"allowPrivilegeEscalation": False, "readOnlyRootFilesystem": True,
                                              "capabilities": {"drop": ["ALL"]}}, "Unsafe container security context")

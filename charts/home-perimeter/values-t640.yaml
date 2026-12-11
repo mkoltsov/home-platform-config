@@ -1,3 +1,3 @@
 image:
   digest: "sha256:49832142d4668622697c868f1ecbdba5a26a228fff4b0de924378f9d23981ecf"
-  pullSecretName: home-perimeter-ghcr
+  pullSecretName: ""

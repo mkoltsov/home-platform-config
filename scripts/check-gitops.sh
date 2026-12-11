@@ -21,4 +21,5 @@ if render --set-string 'image.digest=latest' >/dev/null 2>&1; then
 fi
 yq -o=json -I=0 . clusters/t640/namespace.yaml clusters/t640/app-project.yaml clusters/t640/application.yaml \
     > "$scratch/bootstrap.jsonl"
-python3 scripts/check-gitops.py "$scratch/actual.jsonl" "$scratch/enabled.jsonl" "$scratch/bootstrap.jsonl"
+python3 scripts/check-gitops.py "$scratch/actual.jsonl" "$scratch/enabled.jsonl" "$scratch/bootstrap.jsonl" \
+    "$(yq -r .image.digest "$values")" "$fixture_digest"
