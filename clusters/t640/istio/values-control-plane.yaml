@@ -10,6 +10,8 @@ global:
         cpu: 250m
         memory: 192Mi
 pilot:
+  autoscaleEnabled: false
+  replicaCount: 1
   cni:
     enabled: true
   resources:

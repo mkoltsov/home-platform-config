@@ -1,7 +1,9 @@
 cni:
-  # Verify these directories against the approved K3s build before install.
-  cniBinDir: /var/lib/rancher/k3s/data/cni
-  cniConfDir: /var/lib/rancher/k3s/agent/etc/cni/net.d
+  # Chain after the Calico plugin installed by the t640 kubeadm cluster.
+  cniBinDir: /opt/cni/bin
+  cniConfDir: /etc/cni/net.d
+  cniConfFileName: 10-calico.conflist
+  chained: true
   resources:
     requests:
       cpu: 100m
