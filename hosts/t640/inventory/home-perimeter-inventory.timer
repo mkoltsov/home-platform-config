@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh home perimeter inventory every five minutes
+
+[Timer]
+OnStartupSec=15s
+OnUnitActiveSec=5min
+AccuracySec=5s
+Unit=home-perimeter-inventory.service
+
+[Install]
+WantedBy=timers.target
