@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: perimeter-mesh-smoke
+  namespace: home-perimeter-mesh-pilot
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: perimeter-mesh-smoke
+  namespace: home-perimeter-mesh-pilot
+spec:
+  serviceAccountName: perimeter-mesh-smoke
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: smoke
+      image: ghcr.io/mkoltsov/home-perimeter@sha256:49832142d4668622697c868f1ecbdba5a26a228fff4b0de924378f9d23981ecf
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+      ports:
+        - name: http
+          containerPort: 8080
+      readinessProbe:
+        httpGet:
+          path: /readyz
+          port: http
+        periodSeconds: 5
+      resources:
+        requests:
+          cpu: 50m
+          memory: 48Mi
+        limits:
+          cpu: 250m
+          memory: 128Mi
