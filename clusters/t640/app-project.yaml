@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: home-perimeter
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/mkoltsov/home-platform-config.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: home-perimeter
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ServiceAccount
+    - group: apps
+      kind: Deployment
+    - group: networking.k8s.io
+      kind: NetworkPolicy

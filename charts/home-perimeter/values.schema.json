@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["image", "resources"],
+  "additionalProperties": false,
+  "properties": {
+    "image": {
+      "type": "object",
+      "required": ["repository", "digest", "pullSecretName"],
+      "additionalProperties": false,
+      "properties": {
+        "repository": {"type": "string", "enum": ["ghcr.io/mkoltsov/home-perimeter"]},
+        "digest": {"type": "string", "pattern": "^(|sha256:[a-f0-9]{64})$"},
+        "pullSecretName": {"type": "string", "pattern": "^(|home-perimeter-ghcr)$"}
+      }
+    },
+    "resources": {
+      "type": "object",
+      "required": ["requests", "limits"],
+      "additionalProperties": false,
+      "properties": {
+        "requests": {"$ref": "#/definitions/resourceQuantities"},
+        "limits": {"$ref": "#/definitions/resourceQuantities"}
+      }
+    }
+  },
+  "definitions": {
+    "resourceQuantities": {
+      "type": "object",
+      "required": ["cpu", "memory", "ephemeral-storage"],
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {"type": "string", "pattern": "^[1-9][0-9]*m$"},
+        "memory": {"type": "string", "pattern": "^[1-9][0-9]*Mi$"},
+        "ephemeral-storage": {"type": "string", "pattern": "^[1-9][0-9]*Mi$"}
+      }
+    }
+  }
+}

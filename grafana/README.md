@@ -1,0 +1,7 @@
+# Scoped Grafana changes
+
+This module owns one scanner folder, one dashboard and one managed alert group. Use the existing Prometheus datasource and approved contact point as operator inputs. Rule-scoped routing avoids changes to the shared notification policy tree. Confirm direct contact-point routing is supported in the target Grafana instance. The rules start paused, so the dashboard is the pilot view. Leave paging disabled for the first 48 hours after pilot schedule approval, and prove the controlled inventory, missing-source and fixture conditions before approving separate paging changes.
+
+On the trusted operator host, use a dedicated scoped Grafana identity with `GRAFANA_URL` and `GRAFANA_AUTH`. Provide the encryption key via `TF_VAR_state_passphrase`. Set the datasource UID and contact-point name in a private operator input file. Keep state and encrypted saved plans beyond the checkout in an owner-only directory under explicit backup. Keep independent key recovery material. Initialize the local backend with the approved absolute state path. OpenTofu locks local state; serialize the review and apply workflow on the trusted host.
+
+After explicit Grafana approval, inspect an encrypted saved plan and confirm the three resources and paused settings. Apply the reviewed file only, then run a second plan to confirm there are no changes. Keep artifacts and provisioning credentials out of CI. Roll back through a reviewed scanner-only plan, preserving shared routes, credentials, state backups and any unrelated resources.

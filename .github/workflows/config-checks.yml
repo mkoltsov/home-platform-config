@@ -1,0 +1,28 @@
+name: Config checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  config-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TF_IN_AUTOMATION: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify local tool downloads
+        run: |
+          bash scripts/install-ci-tools.sh "$RUNNER_TEMP/perimeter-tools"
+          printf '%s\n' "$RUNNER_TEMP/perimeter-tools" >> "$GITHUB_PATH"
+      - name: Lint, render and validate chart
+        run: bash scripts/check-gitops.sh
+      - name: Validate Grafana infrastructure
+        run: bash scripts/check-grafana.sh

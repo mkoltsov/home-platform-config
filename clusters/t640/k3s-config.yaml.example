@@ -1,0 +1,18 @@
+# Resolve site routes and an approved stable, patched K3s version before use.
+# Keep the existing host firewall and IPv6 discovery. Explicitly test the
+# admin and in-cluster API paths during the approved bootstrap.
+bind-address: "<approved-private-t640-address>"
+write-kubeconfig-mode: "0600"
+secrets-encryption: true
+disable:
+  - traefik
+  - servicelb
+  - gateway-api-crd
+cluster-cidr: 10.42.0.0/16
+service-cidr: 10.43.0.0/16
+cluster-dns: 10.43.0.10
+kubelet-arg:
+  - "container-log-max-size=5Mi"
+  - "container-log-max-files=3"
+  - "image-gc-high-threshold=85"
+  - "image-gc-low-threshold=80"

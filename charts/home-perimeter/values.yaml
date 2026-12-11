@@ -1,0 +1,13 @@
+image:
+  repository: ghcr.io/mkoltsov/home-perimeter
+  digest: ""
+  pullSecretName: ""
+resources:
+  requests:
+    cpu: 50m
+    memory: 48Mi
+    ephemeral-storage: 16Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+    ephemeral-storage: 64Mi

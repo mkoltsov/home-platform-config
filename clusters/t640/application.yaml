@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: home-perimeter
+  namespace: argocd
+spec:
+  project: home-perimeter
+  source:
+    repoURL: https://github.com/mkoltsov/home-platform-config.git
+    targetRevision: main
+    path: charts/home-perimeter
+    helm:
+      valueFiles:
+        - values-t640.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: home-perimeter

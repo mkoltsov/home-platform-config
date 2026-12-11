@@ -1,0 +1,6 @@
+apiVersion: v2
+name: home-perimeter
+description: Isolated analysis workload for the home perimeter scanner
+type: application
+version: 0.1.0
+kubeVersion: ">=1.37.0-0 <1.38.0-0"
