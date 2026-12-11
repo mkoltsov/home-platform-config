@@ -1,0 +1,45 @@
+[Unit]
+Description=Collect read-only home perimeter inventory
+After=alloy.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/dev/home-perimeter
+Environment=OTEL_SERVICE_NAME=home-perimeter
+Environment=OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+Environment=AUTOMATION_API_OTEL=1
+Environment=AUTOMATION_API_OTEL_SAMPLE_EVERY=3
+Environment=AUTOMATION_LOG_SOURCE=systemd
+Environment=AUTOMATION_RESILIENCE_RUNTIME_DIR=%t/home-perimeter-inventory
+Environment=PYTHONPATH=%h/.local/lib/python
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=%h/.local/state/home-perimeter/pilot/inventory-router.env
+ExecStart=%h/dev/.venvs/cron/bin/python -m automation_otel_bootstrap -m home_perimeter.inventory \
+    --pilot-dir %h/.local/state/home-perimeter/pilot \
+    --interface enp2s0f0 \
+    --router-host ${GLINET_ROUTER_HOST} \
+    --trusted-cidr ${HOME_PERIMETER_TRUSTED_CIDR} \
+    --router-helper %h/.codex/skills/control-glinet-router/scripts/glinet_rpc.py \
+    --textfile-dir %h/.local/state/node-textfile
+# Exit 75 indicates an existing writer. The separate freshness check still applies.
+SuccessExitStatus=75
+# Reserve the last five seconds for signal handling and outcome publication.
+TimeoutStartSec=40s
+TimeoutStopSec=5s
+UMask=0077
+Nice=10
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=true
+RuntimeDirectory=home-perimeter-inventory
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+ReadWritePaths=%h/.local/state/home-perimeter/pilot
+ReadWritePaths=%h/.local/state/node-textfile
+ReadWritePaths=%h/.local/state/automation-api-otel
+ReadWritePaths=%h/.local/state/automation-resilience
