@@ -18,6 +18,8 @@ The t640 values keep the release digest empty until a trusted build exists. CI r
 
 ## t640 bootstrap after scope approval
 
+The approved Kubernetes v1.37.4 rollout uses the [single-node kubeadm procedure](clusters/t640/kubeadm/README.md). The K3s notes below describe the alternative distribution path and its release gate.
+
 1. Verify a supported stable K3s build with fixes for CVE-2026-124275 and CVE-2026-126533. Recheck the Helm, Argo CD, Istio and Kubernetes patches. Confirm Pod and Service ranges against the raw host routes, guest and IoT segments, and VPN routes. Record the host firewall, free disk, Nest/Aqara health, Alloy scrape freshness, and backup access. Keep local IPv6 and discovery available.
 2. Use `clusters/t640/k3s-config.yaml.example` only after selecting the private bind address and verifying API reachability from approved admin clients and the cluster. Keep the API behind private access, the kubeconfig owner-only, Traefik and ServiceLB disabled, and network policy enabled. Confirm the host and router policy permit the intended traffic only. Back up the datastore, server token and any persistent volumes separately off-host. Recheck free disk and household service health after pulls.
 3. Review the non-HA Argo CD `v3.6.6` install manifest from its official release tag. Keep the Argo server on a ClusterIP with an authenticated private admin path. Install the dedicated restricted namespace before the AppProject and Application. Use the exact HTTPS config repository with anonymous read access. The t640 workload pulls the public GHCR image anonymously by digest.

@@ -1,0 +1,29 @@
+installation:
+  cni:
+    type: Calico
+    ipam:
+      type: Calico
+  calicoNetwork:
+    bgp: Disabled
+    hostPorts: Disabled
+    linuxDataplane: Iptables
+    nodeAddressAutodetectionV4:
+      kubernetes: NodeInternalIP
+    ipPools:
+      # Use the same approved CIDR as networking.podSubnet.
+      - cidr: 10.42.0.0/16
+        encapsulation: VXLAN
+        natOutgoing: Enabled
+        nodeSelector: all()
+  controlPlaneReplicas: 1
+  controlPlaneTolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  kubeletVolumePluginPath: None
+apiServer:
+  enabled: false
+goldmane:
+  enabled: false
+whisker:
+  enabled: false

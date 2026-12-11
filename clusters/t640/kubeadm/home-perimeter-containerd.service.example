@@ -1,0 +1,22 @@
+[Unit]
+Description=Containerd runtime for t640 Kubernetes
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+Environment=PATH=/opt/home-perimeter/kubernetes/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/home-perimeter/kubernetes/bin/containerd --config /etc/home-perimeter-kubernetes/containerd.toml
+RuntimeDirectory=home-perimeter-containerd
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+StateDirectory=home-perimeter-containerd
+StateDirectoryMode=0700
+UMask=0077
+Delegate=yes
+KillMode=process
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,46 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+bootstrapTokens:
+  - ttl: 15m0s
+localAPIEndpoint:
+  # TEST-NET address. Replace in the private configuration.
+  advertiseAddress: 192.0.2.37
+  bindPort: 6443
+nodeRegistration:
+  criSocket: unix:///run/home-perimeter-containerd/containerd.sock
+  kubeletExtraArgs:
+    - name: node-ip
+      value: 192.0.2.37
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: home-perimeter
+kubernetesVersion: v1.37.4
+controlPlaneEndpoint: "192.0.2.37:6443"
+apiServer:
+  extraArgs:
+    - name: bind-address
+      value: 192.0.2.37
+    - name: profiling
+      value: "false"
+networking:
+  # Candidates. Check all active and configured household and VPN networks.
+  podSubnet: 10.42.0.0/16
+  serviceSubnet: 10.43.0.0/16
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+address: 192.0.2.37
+healthzBindAddress: 127.0.0.1
+readOnlyPort: 0
+cgroupDriver: systemd
+containerLogMaxSize: 5Mi
+containerLogMaxFiles: 3
+imageGCHighThresholdPercent: 85
+imageGCLowThresholdPercent: 80
+---
+apiVersion: kubeproxy.config.k8s.io/v1alpha1
+kind: KubeProxyConfiguration
+mode: iptables
+healthzBindAddress: "127.0.0.1:10256"
+metricsBindAddress: "127.0.0.1:10249"

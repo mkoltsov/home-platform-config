@@ -1,0 +1,28 @@
+version = 4
+root = "/var/lib/home-perimeter-containerd"
+state = "/run/home-perimeter-containerd"
+
+[plugins.'io.containerd.server.v1.grpc']
+  address = "/run/home-perimeter-containerd/containerd.sock"
+  uid = 0
+  gid = 0
+
+[plugins.'io.containerd.server.v1.ttrpc']
+  address = "/run/home-perimeter-containerd/containerd.sock.ttrpc"
+  uid = 0
+  gid = 0
+
+[plugins.'io.containerd.cri.v1.images'.pinned_images]
+  sandbox = "registry.k8s.io/pause:3.10.2"
+
+[plugins.'io.containerd.cri.v1.runtime'.cni]
+  bin_dirs = ["/opt/cni/bin"]
+  conf_dir = "/etc/cni/net.d"
+  use_internal_loopback = true
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc]
+  runtime_type = "io.containerd.runc.v2"
+
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]
+  BinaryName = "/opt/home-perimeter/kubernetes/bin/runc"
+  SystemdCgroup = true
